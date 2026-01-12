@@ -42,12 +42,19 @@ public class TutorialComentarioTests {
     @Test
     @Order(0)
     void pruebaFetchLazyEager() {
+        //si hay lazy necesitas una transacción para que resuelva las colecciones lazy
+        //esto se hace ya que el fech es un LAZY y tiene que tener una transaccion abierta
+        transactionTemplate.execute(status -> {
+            Tutorial tutorial = tutorialRepository.save(Tutorial.builder()
+                    .titulo("Título 1")
+                    .comentarios(new HashSet<>())
+                    .build());
 
-        Tutorial tutorial = tutorialRepository.save(Tutorial.builder()
-                                                        .titulo("Título 1")
-                                                        .build());
+            Tutorial tutorial2 = tutorialRepository.findById(tutorial.getId()).orElse(null);
 
-        Tutorial tutorial2 = tutorialRepository.findById(tutorial.getId()).orElse(null);
+            System.out.println(tutorial2);
+            return null;
+        });
 
 
     }
@@ -56,7 +63,7 @@ public class TutorialComentarioTests {
     @Order(1)
     public void grabarPadreAHijosPorColeccion() {
 
-        Tutorial tutorial = new Tutorial(0,"Título 1", new HashSet<>());
+        Tutorial tutorial = new Tutorial(0,"Título 2", new HashSet<>());
 
         Comentario comentario1 = new Comentario(0, "Texto1",tutorial);
         tutorial.getComentarios().add(comentario1);
@@ -96,7 +103,7 @@ public class TutorialComentarioTests {
     @Order(3)
     public void actualizarHijoDePadre() {
 
-        Tutorial tutorial = tutorialRepository.findById(1L).orElse(null);
+        Tutorial tutorial = tutorialRepository.findById(3L).orElse(null);
 
         //Si se utliza un fetch LAZY, mejor estrategia realizar un join fetch en JPQL
         //y cargar en la colección. NOTA: si utilizas EAGER puedes prescindir de join fetch.
@@ -121,8 +128,9 @@ public class TutorialComentarioTests {
         Comentario comentarioAActualizar = tutorial.getComentarios().stream().findFirst().orElse(null);
         System.out.println("Comentario a ACTUALIZAR: " + comentarioAActualizar);
 
-        comentarioAActualizar.setTexto("EH Comentario Tutorial 1 Actualizado!!!!!!");
+        comentarioAActualizar.setTexto("SUPA DUPA FLACO BERNAL");
 
+        comentarioRepository.save(comentarioAActualizar);
         tutorialRepository.save(tutorial);
 
     }
@@ -157,7 +165,7 @@ public class TutorialComentarioTests {
         System.out.println("Comentario a ACTUALIZAR: " + comentarioAActualizar);
 
         comentarioAActualizar.setTexto("EH Comentario Tutorial 2 Actualizado!!!!!!");
-
+        //esta operacion no necesita Cascade.ALL
         comentarioRepository.save(comentarioAActualizar);
 
 
@@ -166,7 +174,7 @@ public class TutorialComentarioTests {
     @Order(5)
     public void borrarHijoDePadre() {
 
-        Tutorial tutorial = tutorialRepository.findById(1L).orElse(null);
+        Tutorial tutorial = tutorialRepository.findById(2L).orElse(null);
 
         //Si se utlizas un fetch LAZY, mejor estrategia realizar un join fetch en JPQL
         //y cargar en la colección. NOTA: si utilizas EAGER puedes prescindir de join fetch.
@@ -237,6 +245,36 @@ public class TutorialComentarioTests {
 
         Tutorial tutorial = tutorialRepository.findById(1L).orElse(null);
         tutorialRepository.delete(tutorial);
+
+    }
+
+    @Test
+    @Order(8)
+    public void borrarTodosHijos(){
+
+
+        transactionTemplate.execute(status -> {
+            //buscamos el tutorial que queremos borrarle los comentarios
+            Tutorial tutorial = tutorialRepository.findById(3L).orElse(null);
+            //hacemos un each para recorrer cada comentario y lo borramos
+            tutorial.getComentarios().forEach(c->comentarioRepository.delete(c));
+
+            //si ponemos el cascade.ALL hay que hacer
+            /*
+            Los ponemos a null los tutoriales de cada comentario, los dejamos huerfanos
+            tutorial.getComentarios().forEach(c_>c.setTutorial(null))
+            copiamos en un set los comentarios
+            Set<Comentario> setAux = new HashSet<Comentario>(tutorial.getComentarios());
+            los vaciamos
+            tutorial.getComentario().clear();
+            borramos los tutoriales que guardamos en el auxiliar
+            setAux.forEach(c->{
+            comentarioRepository.delete(c);
+            });
+            * */
+
+            return null;
+        });
 
     }
 
