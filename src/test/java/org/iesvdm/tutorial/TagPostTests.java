@@ -62,53 +62,57 @@ public class TagPostTests {
     @Test
     @Order(2)
     void grabarTagQueYaExiste() {
+        transactionTemplate.executeWithoutResult(transactionStatus -> {
+            Tag tag3 = new Tag(null, "EEEH Tag 3!!!!", new HashSet<>());
+            tagRepository.save(tag3);
 
-        Tag tag3 = new Tag(null, "EEEH Tag 3!!!!", new HashSet<>());
-        tagRepository.save(tag3);
+            Post post2 = new Post(null, "Post2 - NO programando tan fácilmente...", new HashSet<>());
+            postRepository.save(post2);
 
-        Post post2 = new Post(null, "Post2 - NO programando tan fácilmente...", new HashSet<>());
-        postRepository.save(post2);
+            //Si se utlizas un fetch LAZY, mejor estrategia realizar un join fetch en JPQL
+            //y cargar en la colección. NOTA: si utilizas EAGER puedes prescindir de join fetch.
+    //        List<Tag> tags = entityManager.createQuery(
+    //                        "select t " +
+    //                                "from Tag t " +
+    //                                "join fetch t.posts ps " +
+    //                                "where ps.id = :id", Tag.class)
+    //                .setParameter("id", post2.getId())
+    //                .getResultList();
+    //        post2.setTags(new HashSet<>(tags));
+    //        UtilJPA.initializeLazyManyToManyByJoinFetch(entityManager,
+    //                Tag.class,
+    //                Post.class,
+    //                post2.getId(),
+    //                post2::setTags
+    //        );
+            //
 
-        //Si se utlizas un fetch LAZY, mejor estrategia realizar un join fetch en JPQL
-        //y cargar en la colección. NOTA: si utilizas EAGER puedes prescindir de join fetch.
-//        List<Tag> tags = entityManager.createQuery(
-//                        "select t " +
-//                                "from Tag t " +
-//                                "join fetch t.posts ps " +
-//                                "where ps.id = :id", Tag.class)
-//                .setParameter("id", post2.getId())
-//                .getResultList();
-//        post2.setTags(new HashSet<>(tags));
-        UtilJPA.initializeLazyManyToManyByJoinFetch(entityManager,
-                Tag.class,
-                Post.class,
-                post2.getId(),
-                post2::setTags
-        );
-        //
+            Tag tag1 = tagRepository.findById(1L).orElse(null);
+            //Si se utlizas un fetch LAZY, mejor estrategia realizar un join fetch en JPQL
+            //y cargar en la colección. NOTA: si utilizas EAGER puedes prescindir de join fetch.
+    //        List<Post> posts = entityManager.createQuery(
+    //                        "select p " +
+    //                                "from Post p " +
+    //                                "join fetch p.tags ts " +
+    //                                "where ts.id = :id", Post.class)
+    //                .setParameter("id", tag.getId())
+    //                .getResultList();
+    //        tag.setPosts(new HashSet<>(posts));
+    //        UtilJPA.initializeLazyManyToManyByJoinFetch(entityManager,
+    //                Post.class,
+    //                Tag.class,
+    //                tag1.getId(),
+    //                tag1::setPosts
+    //        );
+            //
+            post2.addTag(tag1);
+            post2.addTag(tag3);
+            postRepository.save(post2);
+        });
 
-        Tag tag1 = tagRepository.findById(1L).orElse(null);
-        //Si se utlizas un fetch LAZY, mejor estrategia realizar un join fetch en JPQL
-        //y cargar en la colección. NOTA: si utilizas EAGER puedes prescindir de join fetch.
-//        List<Post> posts = entityManager.createQuery(
-//                        "select p " +
-//                                "from Post p " +
-//                                "join fetch p.tags ts " +
-//                                "where ts.id = :id", Post.class)
-//                .setParameter("id", tag.getId())
-//                .getResultList();
-//        tag.setPosts(new HashSet<>(posts));
-        UtilJPA.initializeLazyManyToManyByJoinFetch(entityManager,
-                Post.class,
-                Tag.class,
-                tag1.getId(),
-                tag1::setPosts
-        );
-        //
-        post2.addTag(tag1);
-        post2.addTag(tag3);
-        postRepository.save(post2);
     }
+
+
 
     @Test
     @Order(3)
@@ -177,6 +181,25 @@ public class TagPostTests {
         //DE LA RELACION ES POST
         tagRepository.delete(tag2);
 
+    }
+
+    @Test
+    @Order(5)
+    void grabarPostQueYaExiste(){
+        transactionTemplate.executeWithoutResult(transactionStatus -> {
+
+            Tag tag4 = new Tag(null,"Tag 4",new HashSet<>());
+            tagRepository.save(tag4);
+            Post post3 = new Post(null,"Post 3 - No programable",new HashSet<>());
+            //postRepository.save(post3);
+            Post post1 = postRepository.findById(1L).orElse(null);
+
+            tag4.addPost(post3);
+            tag4.addPost(post1);
+
+            tagRepository.save(tag4);
+
+        });
     }
 
 }

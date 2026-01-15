@@ -12,8 +12,8 @@ import java.util.List;
 
 @Slf4j
 @RestController
-@CrossOrigin(origins = "http://localhost:4200")
-@RequestMapping("/v1/api/peliculas")
+@CrossOrigin(origins = "http://localhost:4200") //solo las url que estan aqui pueden hacer preguntas
+@RequestMapping("/v1/api/peliculas") //se versiona para controlar bien las versiones
 public class PeliculaController {
     private final PeliculaService peliculaService;
 

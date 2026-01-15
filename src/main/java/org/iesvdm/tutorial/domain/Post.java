@@ -28,6 +28,7 @@ public class Post {
     @ManyToMany(mappedBy = "posts", cascade = {
             CascadeType.PERSIST,
             CascadeType.MERGE
+            //CascadeType.ALL dado que un Tag puede estar asociado a otro Post
     })
     private Set<Tag> tags = new HashSet<>();
 
